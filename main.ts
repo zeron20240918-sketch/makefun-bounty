@@ -1,24 +1,23 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The entry text is the source code of a Node.js 22 program that solves the
-// JSON cleanup task: keep the first record per id, sort by ascending numeric
-// id, preserve every field, and write only the resulting JSON array to stdout.
+// Entry text: source of a Node.js 22 program for the JSON cleanup task.
+// Reads a JSON array from stdin, keeps the first record per id, sorts by
+// ascending numeric id, preserves every field, writes only the JSON array.
 const ENTRY_PROGRAM = `const fs = require("node:fs");
 
-// Input: a JSON array of records whose ids are safe integers.
+// Read the JSON array of records from stdin (valid input; ids are safe integers).
 const records = JSON.parse(fs.readFileSync(0, "utf8"));
 
-// Keep the first record seen for each id; later duplicates are dropped.
+// One pass: keep the first record for each id; later duplicates are dropped.
 const firstById = new Map();
 for (const record of records) {
-  if (!firstById.has(record.id)) {
-    firstById.set(record.id, record);
-  }
+  if (!firstById.has(record.id)) firstById.set(record.id, record);
 }
 
-// Numeric ascending order, including negative and large safe-integer ids.
+// Sort survivors by ascending numeric id (handles negatives and large safe integers).
 const sorted = [...firstById.values()].sort((a, b) => a.id - b.id);
 
+// Write exactly the resulting JSON array; an empty input yields [].
 process.stdout.write(JSON.stringify(sorted));
 `;
 
